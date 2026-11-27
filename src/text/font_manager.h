@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "ui/types.h"
+#include "slay/ui/types.h"
 
 namespace slay {
 

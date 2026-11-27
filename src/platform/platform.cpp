@@ -1,4 +1,4 @@
-#include "slay/platform.h"
+#include "platform/platform.h"
 
 #include "slay/app.h"
 
@@ -6,15 +6,12 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
 
-#include "SDL3_ttf/SDL_ttf.h"
-
 bool slay::Platform::init(const AppConfig& config) {
     m_window =
         SDL_CreateWindow(config.title.c_str(), config.width, config.height, SDL_WINDOW_RESIZABLE);
 
     if (!m_window) {
         SDL_Log("Failed to create window: %s", SDL_GetError());
-        SDL_Quit();
         return false;
     }
 

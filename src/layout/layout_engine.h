@@ -1,6 +1,6 @@
 #pragma once
 
-#include "slay/font_manager.h"
+#include "text/font_manager.h"
 
 #include <clay.h>
 

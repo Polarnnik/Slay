@@ -1,7 +1,7 @@
 #define CLAY_IMPLEMENTATION
-#include "slay/layout_engine.h"
+#include "layout/layout_engine.h"
 
-#include "slay/font_manager.h"
+#include "text/font_manager.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>

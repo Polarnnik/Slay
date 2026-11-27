@@ -3,7 +3,7 @@
 
 #include <clay.h>
 
-#include "src/ui/clay_convert.h"
+#include "ui/clay_convert.h"
 
 void slay::DivElement::emit() {
     Clay__OpenElement();

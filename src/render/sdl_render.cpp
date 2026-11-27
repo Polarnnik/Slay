@@ -1,6 +1,6 @@
-#include "slay/renderer/sdl_renderer.h"
+#include "render/sdl_render.h"
 
-#include "slay/font_manager.h"
+#include "text/font_manager.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_log.h>
@@ -80,11 +80,13 @@ void slay::SDLRenderer::render(RenderCommandArray& commands) {
         case CLAY_RENDER_COMMAND_TYPE_SCISSOR_END:
             endScissors(*command);
             break;
+        default:
+            break;
         }
     }
 }
 
-void slay::SDLRenderer::drawArc(const Clay_RenderCommand& cmd, const SDL_FPoint center,
+void slay::SDLRenderer::drawArc(const Clay_RenderCommand&, const SDL_FPoint center,
                                 const float radius, const float startAngle, const float endAngle,
                                 const float thickness, const Clay_Color color) {
     SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
@@ -101,16 +103,16 @@ void slay::SDLRenderer::drawArc(const Clay_RenderCommand& cmd, const SDL_FPoint 
     const float thicknessStep = 0.4f; // arbitrary value to avoid overlapping lines. Changing
                                       // THICKNESS_STEP or numCircleSegments might cause artifacts.
 
+    std::vector<SDL_FPoint> points(numCircleSegments + 1);
     for (float t = thicknessStep; t < thickness - thicknessStep; t += thicknessStep) {
-        SDL_FPoint points[numCircleSegments + 1];
         const float clampedRadius = SDL_max(radius - t, 1.0f);
 
         for (int i = 0; i <= numCircleSegments; i++) {
             const float angle = radStart + i * angleStep;
-            points[i] = (SDL_FPoint){SDL_roundf(center.x + SDL_cosf(angle) * clampedRadius),
-                                     SDL_roundf(center.y + SDL_sinf(angle) * clampedRadius)};
+            points[i] = SDL_FPoint{SDL_roundf(center.x + SDL_cosf(angle) * clampedRadius),
+                                   SDL_roundf(center.y + SDL_sinf(angle) * clampedRadius)};
         }
-        SDL_RenderLines(m_renderer, points, numCircleSegments + 1);
+        SDL_RenderLines(m_renderer, points.data(), numCircleSegments + 1);
     }
 }
 
@@ -136,13 +138,13 @@ void slay::SDLRenderer::drawRoundedRect(const Clay_RenderCommand& cmd, const SDL
     indices.resize(totalIndices);
 
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + clampedRadius, rect.y + clampedRadius}, color, {0, 0}};
+        SDL_Vertex{{rect.x + clampedRadius, rect.y + clampedRadius}, color, {0, 0}};
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + rect.w - clampedRadius, rect.y + clampedRadius}, color, {1, 0}};
-    vertices[vertexCount++] = (SDL_Vertex){
+        SDL_Vertex{{rect.x + rect.w - clampedRadius, rect.y + clampedRadius}, color, {1, 0}};
+    vertices[vertexCount++] = SDL_Vertex{
         {rect.x + rect.w - clampedRadius, rect.y + rect.h - clampedRadius}, color, {1, 1}};
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + clampedRadius, rect.y + rect.h - clampedRadius}, color, {0, 1}};
+        SDL_Vertex{{rect.x + clampedRadius, rect.y + rect.h - clampedRadius}, color, {0, 1}};
 
     indices[indexCount++] = 0;
     indices[indexCount++] = 1;
@@ -188,11 +190,11 @@ void slay::SDLRenderer::drawRoundedRect(const Clay_RenderCommand& cmd, const SDL
                 return;
             }
 
-            vertices[vertexCount++] = (SDL_Vertex){{cx + SDL_cosf(angle1) * clampedRadius * signX,
+            vertices[vertexCount++] = SDL_Vertex{{cx + SDL_cosf(angle1) * clampedRadius * signX,
                                                     cy + SDL_sinf(angle1) * clampedRadius * signY},
                                                    color,
                                                    {0, 0}};
-            vertices[vertexCount++] = (SDL_Vertex){{cx + SDL_cosf(angle2) * clampedRadius * signX,
+            vertices[vertexCount++] = SDL_Vertex{{cx + SDL_cosf(angle2) * clampedRadius * signX,
                                                     cy + SDL_sinf(angle2) * clampedRadius * signY},
                                                    color,
                                                    {0, 0}};
@@ -205,9 +207,9 @@ void slay::SDLRenderer::drawRoundedRect(const Clay_RenderCommand& cmd, const SDL
 
     // Define edge rectangles
     //  Top edge
-    vertices[vertexCount++] = (SDL_Vertex){{rect.x + clampedRadius, rect.y}, color, {0, 0}}; // TL
+    vertices[vertexCount++] = SDL_Vertex{{rect.x + clampedRadius, rect.y}, color, {0, 0}}; // TL
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + rect.w - clampedRadius, rect.y}, color, {1, 0}}; // TR
+        SDL_Vertex{{rect.x + rect.w - clampedRadius, rect.y}, color, {1, 0}}; // TR
 
     indices[indexCount++] = 0;
     indices[indexCount++] = vertexCount - 2; // TL
@@ -217,9 +219,9 @@ void slay::SDLRenderer::drawRoundedRect(const Clay_RenderCommand& cmd, const SDL
     indices[indexCount++] = vertexCount - 1; // TR
     // Right edge
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + rect.w, rect.y + clampedRadius}, color, {1, 0}}; // RT
+        SDL_Vertex{{rect.x + rect.w, rect.y + clampedRadius}, color, {1, 0}}; // RT
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + rect.w, rect.y + rect.h - clampedRadius}, color, {1, 1}}; // RB
+        SDL_Vertex{{rect.x + rect.w, rect.y + rect.h - clampedRadius}, color, {1, 1}}; // RB
 
     indices[indexCount++] = 1;
     indices[indexCount++] = vertexCount - 2; // RT
@@ -229,9 +231,9 @@ void slay::SDLRenderer::drawRoundedRect(const Clay_RenderCommand& cmd, const SDL
     indices[indexCount++] = vertexCount - 1; // RB
     // Bottom edge
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + rect.w - clampedRadius, rect.y + rect.h}, color, {1, 1}}; // BR
+        SDL_Vertex{{rect.x + rect.w - clampedRadius, rect.y + rect.h}, color, {1, 1}}; // BR
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x + clampedRadius, rect.y + rect.h}, color, {0, 1}}; // BL
+        SDL_Vertex{{rect.x + clampedRadius, rect.y + rect.h}, color, {0, 1}}; // BL
 
     indices[indexCount++] = 2;
     indices[indexCount++] = vertexCount - 2; // BR
@@ -241,8 +243,8 @@ void slay::SDLRenderer::drawRoundedRect(const Clay_RenderCommand& cmd, const SDL
     indices[indexCount++] = vertexCount - 1; // BL
     // Left edge
     vertices[vertexCount++] =
-        (SDL_Vertex){{rect.x, rect.y + rect.h - clampedRadius}, color, {0, 1}};              // LB
-    vertices[vertexCount++] = (SDL_Vertex){{rect.x, rect.y + clampedRadius}, color, {0, 0}}; // LT
+        SDL_Vertex{{rect.x, rect.y + rect.h - clampedRadius}, color, {0, 1}};              // LB
+    vertices[vertexCount++] = SDL_Vertex{{rect.x, rect.y + clampedRadius}, color, {0, 0}}; // LT
 
     indices[indexCount++] = 3;
     indices[indexCount++] = vertexCount - 2; // LB
@@ -329,25 +331,25 @@ void slay::SDLRenderer::drawBorder(const Clay_RenderCommand& cmd) {
     if (borderData.cornerRadius.topLeft > 0) {
         const float centerX = drawRect.x + clampedRadius.topLeft - 1;
         const float centerY = drawRect.y + clampedRadius.topLeft - 1;
-        drawArc(cmd, (SDL_FPoint){centerX, centerY}, clampedRadius.topLeft, 180.0f, 270.0f,
+        drawArc(cmd, SDL_FPoint{centerX, centerY}, clampedRadius.topLeft, 180.0f, 270.0f,
                 borderData.width.top, borderData.color);
     }
     if (borderData.cornerRadius.topRight > 0) {
         const float centerX = drawRect.x + drawRect.w - clampedRadius.topRight;
         const float centerY = drawRect.y + clampedRadius.topRight - 1;
-        drawArc(cmd, (SDL_FPoint){centerX, centerY}, clampedRadius.topRight, 270.0f, 360.0f,
+        drawArc(cmd, SDL_FPoint{centerX, centerY}, clampedRadius.topRight, 270.0f, 360.0f,
                 borderData.width.top, borderData.color);
     }
     if (borderData.cornerRadius.bottomLeft > 0) {
         const float centerX = drawRect.x + clampedRadius.bottomLeft - 1;
         const float centerY = drawRect.y + drawRect.h - clampedRadius.bottomLeft;
-        drawArc(cmd, (SDL_FPoint){centerX, centerY}, clampedRadius.bottomLeft, 90.0f, 180.0f,
+        drawArc(cmd, SDL_FPoint{centerX, centerY}, clampedRadius.bottomLeft, 90.0f, 180.0f,
                 borderData.width.bottom, borderData.color);
     }
     if (borderData.cornerRadius.bottomRight > 0) {
         const float centerX = drawRect.x + drawRect.w - clampedRadius.bottomRight;
         const float centerY = drawRect.y + drawRect.h - clampedRadius.bottomRight;
-        drawArc(cmd, (SDL_FPoint){centerX, centerY}, clampedRadius.bottomRight, 0.0f, 90.0f,
+        drawArc(cmd, SDL_FPoint{centerX, centerY}, clampedRadius.bottomRight, 0.0f, 90.0f,
                 borderData.width.bottom, borderData.color);
     }
 }
@@ -375,7 +377,7 @@ void slay::SDLRenderer::startScissors(const Clay_RenderCommand& cmd) {
     SDL_SetRenderClipRect(m_renderer, &drawRect);
 }
 
-void slay::SDLRenderer::endScissors(const Clay_RenderCommand& cmd) {
+void slay::SDLRenderer::endScissors(const Clay_RenderCommand&) {
     SDL_SetRenderClipRect(m_renderer, nullptr);
 }
 
