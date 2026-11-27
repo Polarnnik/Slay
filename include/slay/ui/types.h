@@ -4,10 +4,24 @@
 namespace slay {
 struct Color {
     uint8_t r = 0, g = 0, b = 0, a = 0;
-    static constexpr Color rgba(uint32_t hex) {
-        return {uint8_t(hex >> 24), uint8_t(hex >> 16), uint8_t(hex >> 8), uint8_t(hex)};
-    }
-};
+
+    Color() = default;
+
+       constexpr Color(uint32_t hex)
+           : r(uint8_t(hex >> 24))
+           , g(uint8_t(hex >> 16))
+           , b(uint8_t(hex >> 8))
+           , a(uint8_t(hex))
+       {}
+
+       constexpr Color(uint8_t r_, uint8_t g_, uint8_t b_, uint8_t a_)
+           : r(r_), g(g_), b(b_), a(a_)
+       {}
+
+       static constexpr Color rgba(uint32_t hex) {
+           return Color(hex);
+       }
+   };
 
 struct Rect {
     float x = 0, y = 0, w = 0, h = 0;
